@@ -27,7 +27,7 @@
   },
   "browser_specific_settings": {
     "gecko": {
-      "id": "github-image-viewer@repo-gallery.local",
+      "id": "github-image-viewer@synliquify.github.io",
       "strict_min_version": "140.0",
       "data_collection_permissions": {
         "required": [
