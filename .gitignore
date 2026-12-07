@@ -1,5 +1,8 @@
 dist/
 node_modules/
 *.zip
+*.crx
+*.xpi
+*.pem
 .DS_Store
 Thumbs.db

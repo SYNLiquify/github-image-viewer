@@ -2,6 +2,16 @@
 
 A lightweight, zero-dependency Chrome and Firefox extension that lets you view, zoom, pan, and cycle through GitHub repository images in a modal gallery without leaving your tab.
 
+<p align="center">
+  <a href="https://github.com/SYNLiquify/github-image-viewer/releases/download/v1.4.0/GitHub-Image-Viewer-Chrome-1.4.0.crx">
+    <img src="assets/badge-chrome.svg" alt="Get it for Chrome" height="60" />
+  </a>
+  &nbsp;&nbsp;
+  <a href="https://github.com/SYNLiquify/github-image-viewer/releases/download/v1.4.0/GitHub-Image-Viewer-Firefox-1.4.0.xpi">
+    <img src="assets/badge-firefox.svg" alt="Get it for Firefox" height="60" />
+  </a>
+</p>
+
 ## Features
 
 - **In-tab image gallery**: Click any README/Markdown image or image file in a GitHub repository file tree to open it in a full-viewport modal viewer.
@@ -20,6 +30,20 @@ A lightweight, zero-dependency Chrome and Firefox extension that lets you view, 
 | `0` | Reset zoom to 100% |
 | `Esc` | Close viewer |
 
+## Installation
+
+Grab the latest builds from the [Releases](https://github.com/SYNLiquify/github-image-viewer/releases/latest) page (`.crx`, `.xpi`, and `.zip` packages are all provided).
+
+### Chrome / Chromium
+
+- **CRX package**: Download `GitHub-Image-Viewer-Chrome-1.4.0.crx`, open `chrome://extensions`, enable **Developer mode**, and drag-and-drop the `.crx` file onto the page.
+- **Unpacked / ZIP**: Download and extract `GitHub-Image-Viewer-Chrome-1.4.0.zip` (or run `npm run build`), open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**, and select the folder containing `manifest.json`.
+
+### Firefox
+
+- **XPI package**: Download `GitHub-Image-Viewer-Firefox-1.4.0.xpi` and open it in Firefox (requires Firefox Developer Edition / Nightly / forks with `xpinstall.signatures.required` set to `false` until signed on AMO).
+- **Temporary Add-on / ZIP**: Download and extract `GitHub-Image-Viewer-Firefox-1.4.0.zip` (or run `npm run build`), open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on**, and select `manifest.json`.
+
 ## Building from Source
 
 Requires Node.js 18+.
@@ -28,28 +52,14 @@ Requires Node.js 18+.
 # Build unpacked extensions to dist/chrome and dist/firefox
 npm run build
 
-# Build and package release ZIPs into dist/
+# Build and package release .zip, .crx, and .xpi files into dist/
 npm run package
 ```
-
-## Installation
-
-### Chrome / Chromium
-
-1. Run `npm run build` (or download and extract the Chrome release ZIP).
-2. Open `chrome://extensions` and enable **Developer mode**.
-3. Click **Load unpacked** and select `dist/chrome` (or the extracted folder containing `manifest.json`).
-
-### Firefox
-
-1. Run `npm run build` (or download and extract the Firefox release ZIP).
-2. Open `about:debugging#/runtime/this-firefox`.
-3. Click **Load Temporary Add-on** and select `dist/firefox/manifest.json`.
-   - For permanent installation, submit the packaged ZIP (`npm run package`) to Mozilla Add-ons (AMO) for signing.
 
 ## Project Structure
 
 ```text
+├── assets/             # README download badges
 ├── src/
 │   ├── viewer.js       # Content script (gallery detection, modal, zoom/pan)
 │   ├── viewer.css      # Modal and responsive styles
@@ -58,7 +68,7 @@ npm run package
 │   ├── chrome.json     # Chrome Manifest V3
 │   └── firefox.json    # Firefox Manifest V3 (Gecko settings)
 └── scripts/
-    └── build.mjs       # Zero-dependency build & packaging script
+    └── build.mjs       # Zero-dependency build & packaging script (.zip, .crx, .xpi)
 ```
 
 ## License
