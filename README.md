@@ -1,6 +1,12 @@
-# GitHub Image Viewer
+<p align="center">
+  <img src="assets/logo.png" alt="GitHub Image Viewer logo" width="128" />
+</p>
 
-A lightweight, zero-dependency Chrome, Firefox, and **Firefox for Android** extension that lets you view, zoom, pan, and cycle through GitHub repository images in a modal gallery without leaving your tab.
+<h1 align="center">GitHub Image Viewer</h1>
+
+<p align="center">
+  A lightweight, zero-dependency Chrome, Firefox, and <strong>Firefox for Android</strong> extension that lets you view, zoom, pan, and cycle through GitHub repository images in a modal gallery without leaving your tab.
+</p>
 
 <p align="center">
   <a href="https://github.com/SYNLiquify/github-image-viewer/releases/download/v1.5.0/GitHub-Image-Viewer-Chrome-1.5.0.crx">
