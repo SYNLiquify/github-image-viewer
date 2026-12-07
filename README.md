@@ -4,11 +4,11 @@ A lightweight, zero-dependency Chrome and Firefox extension that lets you view, 
 
 <p align="center">
   <a href="https://github.com/SYNLiquify/github-image-viewer/releases/download/v1.4.0/GitHub-Image-Viewer-Chrome-1.4.0.crx">
-    <img src="assets/badge-chrome.svg" alt="Get it for Chrome" height="60" />
+    <img src="assets/badge-chrome.png" alt="Get it for Chrome" height="60" />
   </a>
   &nbsp;&nbsp;
   <a href="https://github.com/SYNLiquify/github-image-viewer/releases/download/v1.4.0/GitHub-Image-Viewer-Firefox-1.4.0.xpi">
-    <img src="assets/badge-firefox.svg" alt="Get it for Firefox" height="60" />
+    <img src="assets/badge-firefox.png" alt="Get it for Firefox" height="60" />
   </a>
 </p>
 
