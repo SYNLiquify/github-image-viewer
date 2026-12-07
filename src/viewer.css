@@ -1,0 +1,269 @@
+dialog.ghiv-dialog {
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: transparent;
+  border: 0;
+  color: #f5f6f8;
+  font: 14px/1.4 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+
+.ghiv-dialog::backdrop {
+  background: rgb(4 5 8 / 92%);
+  backdrop-filter: blur(4px);
+}
+
+html:has(.ghiv-dialog[open]) {
+  overflow: hidden;
+}
+
+.ghiv-dialog .ghiv-bar {
+  position: absolute;
+  inset: 16px 22px auto;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.ghiv-identity,
+.ghiv-caption,
+.ghiv-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ghiv-actions {
+  flex: none;
+  gap: 8px;
+}
+
+.ghiv-avatar,
+.ghiv-initial {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 50%;
+  background: #353a46;
+}
+
+.ghiv-initial {
+  display: grid;
+  place-items: center;
+  font-weight: 600;
+}
+
+.ghiv-details {
+  min-width: 0;
+}
+
+.ghiv-owner {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ghiv-caption {
+  color: #b4b5bd;
+  font-size: 12px;
+}
+
+.ghiv-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ghiv-counter {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.ghiv-stage {
+  position: absolute;
+  inset: 72px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ghiv-picture {
+  position: absolute;
+  inset: 0 76px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  contain: paint;
+}
+
+.ghiv-image {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 4px;
+  user-select: none;
+  cursor: zoom-in;
+}
+
+.ghiv-image.ghiv-zoomed {
+  flex: none;
+  max-width: none;
+  max-height: none;
+  cursor: grab;
+  touch-action: none;
+  will-change: transform;
+}
+
+.ghiv-image.ghiv-dragging {
+  cursor: grabbing;
+}
+
+.ghiv-status {
+  color: #c5c7d0;
+  font-size: 14px;
+}
+
+.ghiv-dialog .ghiv-button {
+  box-sizing: border-box;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  padding: 0;
+  color: #dddee5;
+  background: rgb(32 33 39 / 90%);
+  border: 1px solid #404149;
+  border-radius: 12px;
+  cursor: pointer;
+  font: 22px/1 system-ui, sans-serif;
+  text-decoration: none;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.ghiv-dialog .ghiv-link {
+  font-size: 18px;
+}
+
+.ghiv-dialog .ghiv-zoom-pill {
+  width: auto;
+  min-width: 56px;
+  padding: 0 12px;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.ghiv-stage > .ghiv-nav {
+  position: absolute;
+  z-index: 1;
+}
+
+.ghiv-stage > .ghiv-nav:first-child {
+  left: 22px;
+}
+
+.ghiv-stage > .ghiv-nav:last-child {
+  right: 22px;
+}
+
+.ghiv-dialog .ghiv-button:hover {
+  background: #33353c;
+  color: #fff;
+  border-color: #575966;
+}
+
+.ghiv-dialog .ghiv-button:focus-visible {
+  outline: 2px solid #abc9ff;
+  outline-offset: 2px;
+}
+
+.ghiv-strip {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  display: flex;
+  gap: 6px;
+  max-width: calc(100% - 32px);
+  padding: 5px;
+  overflow: auto hidden;
+  scrollbar-width: thin;
+}
+
+.ghiv-strip .ghiv-button {
+  width: 48px;
+  height: 40px;
+  border-radius: 8px;
+  overflow: hidden;
+  opacity: 0.55;
+}
+
+.ghiv-strip .ghiv-button[aria-current],
+.ghiv-strip .ghiv-button:hover {
+  opacity: 1;
+}
+
+.ghiv-strip .ghiv-button[aria-current] {
+  border: 2px solid #e6e7ef;
+}
+
+.ghiv-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.ghiv-thumb-fallback {
+  font-size: 13px;
+  color: #8f929e;
+}
+
+.ghiv-dialog [hidden] {
+  display: none !important;
+}
+
+@media (max-width: 600px) {
+  .ghiv-picture {
+    inset: 0 8px;
+  }
+
+  .ghiv-stage {
+    bottom: 118px;
+  }
+
+  .ghiv-stage > .ghiv-nav {
+    bottom: -44px;
+  }
+
+  .ghiv-stage > .ghiv-nav:first-child {
+    left: calc(50% - 46px);
+  }
+
+  .ghiv-stage > .ghiv-nav:last-child {
+    right: calc(50% - 46px);
+  }
+
+  .ghiv-dialog .ghiv-bar {
+    inset: 12px 14px auto;
+  }
+}

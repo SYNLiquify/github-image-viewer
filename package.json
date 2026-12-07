@@ -1,0 +1,14 @@
+{
+  "name": "github-image-viewer",
+  "version": "1.4.0",
+  "private": true,
+  "description": "Browser extension to view, zoom, pan, and cycle through GitHub repository images without leaving your tab.",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:chrome": "node scripts/build.mjs chrome",
+    "build:firefox": "node scripts/build.mjs firefox",
+    "package": "node scripts/build.mjs --zip"
+  },
+  "license": "MIT"
+}
