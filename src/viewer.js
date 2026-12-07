@@ -2,7 +2,11 @@
   'use strict';
 
   const MARKDOWN_IMAGE = 'main .markdown-body img';
-  const FILE_LINK = 'main a[href][aria-label$=", (File)"]';
+  const FILE_LINK = [
+    'main a[href][aria-label$=", (File)"]',
+    'main .react-directory-truncate a[href*="/blob/"]',
+    'main a.Link--primary[href*="/blob/"]',
+  ].join(', ');
   const CANDIDATES = `${MARKDOWN_IMAGE}, ${FILE_LINK}`;
   const IMAGE_EXTENSION = /\.(?:avif|bmp|gif|ico|jpe?g|png|svg|webp)$/i;
   const RESERVED_PATHS = new Set([
@@ -17,6 +21,9 @@
   const MAX_SCALE = 8;
   const DOUBLE_CLICK_SCALE = 2.5;
   const KEYBOARD_ZOOM_FACTOR = 1.35;
+  const SWIPE_THRESHOLD_PX = 52;
+  const DOUBLE_TAP_MS = 300;
+  const DOUBLE_TAP_DISTANCE_PX = 28;
 
   let activeViewer;
 
@@ -142,14 +149,18 @@
     }
   }
 
-  function enableZoom(dialog, picture, getImage, onScaleChange) {
+  function enableZoom(dialog, picture, getImage, onScaleChange, onSwipe) {
     let scale = MIN_SCALE;
     let x = 0;
     let y = 0;
     let baseWidth = 0;
     let baseHeight = 0;
     let drag = null;
+    let swipe = null;
+    let pinch = null;
+    let lastTap = null;
     let suppressNextClick = false;
+    const activePointers = new Map();
 
     function getIntrinsicSize(image) {
       if (image.naturalWidth > 0 && image.naturalHeight > 0) {
@@ -201,11 +212,49 @@
       onScaleChange(scale);
     }
 
-    function reset() {
-      if (drag?.image.hasPointerCapture(drag.id)) {
-        drag.image.releasePointerCapture(drag.id);
+    function toggleZoomAt(clientX, clientY) {
+      if (scale > MIN_SCALE) {
+        reset();
+      } else {
+        const view = picture.getBoundingClientRect();
+        const focusX = clientX - view.left - view.width / 2;
+        const focusY = clientY - view.top - view.height / 2;
+        setScale(DOUBLE_CLICK_SCALE, focusX, focusY);
       }
+    }
+
+    function startPinch(image) {
+      const [p1, p2] = [...activePointers.values()];
+      const distance = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+      if (distance < 1) return;
+      const view = picture.getBoundingClientRect();
+      const midX = (p1.x + p2.x) / 2 - view.left - view.width / 2;
+      const midY = (p1.y + p2.y) / 2 - view.top - view.height / 2;
+      pinch = {
+        image,
+        startDistance: distance,
+        startScale: scale,
+        startX: x,
+        startY: y,
+        startMidX: midX,
+        startMidY: midY,
+      };
       drag = null;
+      swipe = null;
+      image.classList.remove('ghiv-dragging');
+    }
+
+    function reset() {
+      for (const pointerId of activePointers.keys()) {
+        if (picture.hasPointerCapture(pointerId)) {
+          picture.releasePointerCapture(pointerId);
+        }
+      }
+      activePointers.clear();
+      drag = null;
+      swipe = null;
+      pinch = null;
+      lastTap = null;
       suppressNextClick = false;
       scale = MIN_SCALE;
       x = 0;
@@ -235,7 +284,7 @@
       const image = getImage();
       if (!image || image.hidden || event.ctrlKey || event.metaKey || !event.deltaY) return;
       event.preventDefault();
-      if (drag) return;
+      if (drag || pinch) return;
 
       const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? picture.clientHeight : 1;
       const nextScale = scale * Math.exp((-event.deltaY * unit) / 500);
@@ -248,47 +297,176 @@
     picture.addEventListener('dblclick', event => {
       const image = getImage();
       if (!image || event.target !== image || image.hidden) return;
-      if (scale > MIN_SCALE) {
-        reset();
-      } else {
-        const view = picture.getBoundingClientRect();
-        const cursorX = event.clientX - view.left - view.width / 2;
-        const cursorY = event.clientY - view.top - view.height / 2;
-        setScale(DOUBLE_CLICK_SCALE, cursorX, cursorY);
-      }
+      toggleZoomAt(event.clientX, event.clientY);
     });
 
     picture.addEventListener('pointerdown', event => {
       const image = getImage();
-      if (!image || event.target !== image || scale === MIN_SCALE || event.button !== 0 || drag) return;
+      if (!image || image.hidden) return;
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
 
-      image.setPointerCapture(event.pointerId);
-      image.classList.add('ghiv-dragging');
-      drag = {
-        id: event.pointerId,
-        image,
-        startX: event.clientX,
-        startY: event.clientY,
-        offsetX: event.clientX - x,
-        offsetY: event.clientY - y,
-        moved: false,
-      };
+      const isTouch = event.pointerType === 'touch';
+      if (!isTouch && (event.target !== image || scale === MIN_SCALE)) return;
+
+      activePointers.set(event.pointerId, {x: event.clientX, y: event.clientY});
+      try {
+        picture.setPointerCapture(event.pointerId);
+      } catch {
+        // Ignore capture failures on synthetic events.
+      }
+
+      if (activePointers.size === 2) {
+        startPinch(image);
+        return;
+      }
+
+      if (activePointers.size === 1) {
+        if (scale > MIN_SCALE) {
+          image.classList.add('ghiv-dragging');
+          drag = {
+            id: event.pointerId,
+            image,
+            startX: event.clientX,
+            startY: event.clientY,
+            offsetX: event.clientX - x,
+            offsetY: event.clientY - y,
+            moved: false,
+            isTouch,
+          };
+        } else if (isTouch) {
+          swipe = {
+            id: event.pointerId,
+            startX: event.clientX,
+            startY: event.clientY,
+            lastX: event.clientX,
+            lastY: event.clientY,
+            moved: false,
+            onImage: event.target === image,
+          };
+        }
+      }
     });
 
     picture.addEventListener('pointermove', event => {
-      if (!drag || event.pointerId !== drag.id) return;
-      if (!drag.moved && Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) > 3) {
-        drag.moved = true;
+      if (!activePointers.has(event.pointerId)) return;
+      activePointers.set(event.pointerId, {x: event.clientX, y: event.clientY});
+
+      if (pinch && activePointers.size >= 2) {
+        const [p1, p2] = [...activePointers.values()];
+        const distance = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+        if (distance < 1) return;
+
+        const view = picture.getBoundingClientRect();
+        const midX = (p1.x + p2.x) / 2 - view.left - view.width / 2;
+        const midY = (p1.y + p2.y) / 2 - view.top - view.height / 2;
+        const nextScale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, pinch.startScale * (distance / pinch.startDistance)));
+        const ratio = nextScale / pinch.startScale;
+        const nextX = midX + (pinch.startX - pinch.startMidX) * ratio;
+        const nextY = midY + (pinch.startY - pinch.startMidY) * ratio;
+
+        scale = nextScale;
+        applyTransform(pinch.image, nextX, nextY, true);
+        onScaleChange(scale);
+        suppressNextClick = true;
+        return;
       }
-      applyTransform(drag.image, event.clientX - drag.offsetX, event.clientY - drag.offsetY, false);
+
+      if (drag && event.pointerId === drag.id) {
+        if (!drag.moved && Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) > 3) {
+          drag.moved = true;
+        }
+        applyTransform(drag.image, event.clientX - drag.offsetX, event.clientY - drag.offsetY, false);
+        return;
+      }
+
+      if (swipe && event.pointerId === swipe.id) {
+        swipe.lastX = event.clientX;
+        swipe.lastY = event.clientY;
+        if (!swipe.moved && Math.hypot(event.clientX - swipe.startX, event.clientY - swipe.startY) > 10) {
+          swipe.moved = true;
+        }
+      }
     });
 
-    picture.addEventListener('lostpointercapture', event => {
-      if (drag?.id !== event.pointerId) return;
-      if (drag.moved) suppressNextClick = true;
-      drag.image.classList.remove('ghiv-dragging');
-      drag = null;
-    });
+    function finishPointer(event) {
+      if (!activePointers.has(event.pointerId)) return;
+      activePointers.delete(event.pointerId);
+
+      if (pinch) {
+        suppressNextClick = true;
+        if (activePointers.size < 2) {
+          pinch = null;
+          if (activePointers.size === 1 && scale > MIN_SCALE) {
+            const [[remainingId, point]] = [...activePointers.entries()];
+            const image = getImage();
+            if (image) {
+              image.classList.add('ghiv-dragging');
+              drag = {
+                id: remainingId,
+                image,
+                startX: point.x,
+                startY: point.y,
+                offsetX: point.x - x,
+                offsetY: point.y - y,
+                moved: true,
+                isTouch: true,
+              };
+            }
+          }
+        }
+        return;
+      }
+
+      if (drag && drag.id === event.pointerId) {
+        const wasMoved = drag.moved;
+        const isTouch = drag.isTouch;
+        drag.image.classList.remove('ghiv-dragging');
+        drag = null;
+
+        if (wasMoved) {
+          suppressNextClick = true;
+        } else if (isTouch) {
+          const now = Date.now();
+          if (lastTap && now - lastTap.time < DOUBLE_TAP_MS
+            && Math.hypot(event.clientX - lastTap.x, event.clientY - lastTap.y) < DOUBLE_TAP_DISTANCE_PX) {
+            lastTap = null;
+            suppressNextClick = true;
+            toggleZoomAt(event.clientX, event.clientY);
+          } else {
+            lastTap = {time: now, x: event.clientX, y: event.clientY};
+          }
+        }
+        return;
+      }
+
+      if (swipe && swipe.id === event.pointerId) {
+        const dx = swipe.lastX - swipe.startX;
+        const dy = swipe.lastY - swipe.startY;
+        const wasMoved = swipe.moved;
+        const onImage = swipe.onImage;
+        swipe = null;
+
+        if (Math.abs(dx) >= SWIPE_THRESHOLD_PX && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          suppressNextClick = true;
+          lastTap = null;
+          onSwipe(dx < 0 ? 1 : -1);
+        } else if (!wasMoved && onImage) {
+          const now = Date.now();
+          if (lastTap && now - lastTap.time < DOUBLE_TAP_MS
+            && Math.hypot(event.clientX - lastTap.x, event.clientY - lastTap.y) < DOUBLE_TAP_DISTANCE_PX) {
+            lastTap = null;
+            suppressNextClick = true;
+            toggleZoomAt(event.clientX, event.clientY);
+          } else {
+            lastTap = {time: now, x: event.clientX, y: event.clientY};
+          }
+        }
+      }
+    }
+
+    picture.addEventListener('pointerup', finishPointer);
+    picture.addEventListener('pointercancel', finishPointer);
+    picture.addEventListener('lostpointercapture', finishPointer);
 
     return {
       reset,
@@ -374,13 +552,21 @@
 
     let currentThumb;
     let image;
-    const zoom = enableZoom(dialog, picture, () => image, currentScale => {
-      const zoomed = currentScale > MIN_SCALE;
-      zoomPill.hidden = !zoomed;
-      if (zoomed) {
-        zoomPill.textContent = `${Math.round(currentScale * 100)}%`;
-      }
-    });
+    const zoom = enableZoom(
+      dialog,
+      picture,
+      () => image,
+      currentScale => {
+        const zoomed = currentScale > MIN_SCALE;
+        zoomPill.hidden = !zoomed;
+        if (zoomed) {
+          zoomPill.textContent = `${Math.round(currentScale * 100)}%`;
+        }
+      },
+      direction => {
+        if (entries.length > 1) show(index + direction);
+      },
+    );
 
     function show(targetIndex) {
       zoom.reset();

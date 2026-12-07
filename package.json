@@ -1,6 +1,6 @@
 {
   "name": "github-image-viewer",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "private": true,
   "description": "Browser extension to view, zoom, pan, and cycle through GitHub repository images without leaving your tab.",
   "type": "module",

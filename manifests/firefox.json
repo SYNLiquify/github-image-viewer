@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "GitHub Image Viewer",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "View, zoom, pan, and cycle through GitHub repository images without leaving your tab.",
   "homepage_url": "https://github.com/SYNLiquify/github-image-viewer",
   "content_scripts": [
@@ -34,6 +34,9 @@
           "none"
         ]
       }
+    },
+    "gecko_android": {
+      "strict_min_version": "140.0"
     }
   }
 }

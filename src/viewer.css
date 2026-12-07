@@ -14,6 +14,7 @@ dialog.ghiv-dialog {
   color: #f5f6f8;
   font: 14px/1.4 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color-scheme: dark;
+  overscroll-behavior: contain;
 }
 
 .ghiv-dialog::backdrop {
@@ -27,7 +28,9 @@ html:has(.ghiv-dialog[open]) {
 
 .ghiv-dialog .ghiv-bar {
   position: absolute;
-  inset: 16px 22px auto;
+  top: max(16px, env(safe-area-inset-top));
+  left: max(22px, env(safe-area-inset-left));
+  right: max(22px, env(safe-area-inset-right));
   z-index: 2;
   display: flex;
   align-items: center;
@@ -95,7 +98,10 @@ html:has(.ghiv-dialog[open]) {
 
 .ghiv-stage {
   position: absolute;
-  inset: 72px 0;
+  top: calc(72px + env(safe-area-inset-top));
+  bottom: calc(72px + env(safe-area-inset-bottom));
+  left: 0;
+  right: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -109,6 +115,7 @@ html:has(.ghiv-dialog[open]) {
   justify-content: center;
   overflow: hidden;
   contain: paint;
+  touch-action: none;
 }
 
 .ghiv-image {
@@ -119,7 +126,10 @@ html:has(.ghiv-dialog[open]) {
   max-height: 100%;
   border-radius: 4px;
   user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   cursor: zoom-in;
+  touch-action: none;
 }
 
 .ghiv-image.ghiv-zoomed {
@@ -127,7 +137,6 @@ html:has(.ghiv-dialog[open]) {
   max-width: none;
   max-height: none;
   cursor: grab;
-  touch-action: none;
   will-change: transform;
 }
 
@@ -156,6 +165,7 @@ html:has(.ghiv-dialog[open]) {
   cursor: pointer;
   font: 22px/1 system-ui, sans-serif;
   text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
   transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
 }
 
@@ -198,7 +208,7 @@ html:has(.ghiv-dialog[open]) {
 
 .ghiv-strip {
   position: absolute;
-  bottom: 12px;
+  bottom: max(12px, env(safe-area-inset-bottom));
   left: 50%;
   transform: translateX(-50%);
   z-index: 2;
@@ -208,6 +218,7 @@ html:has(.ghiv-dialog[open]) {
   padding: 5px;
   overflow: auto hidden;
   scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
 }
 
 .ghiv-strip .ghiv-button {
@@ -242,28 +253,47 @@ html:has(.ghiv-dialog[open]) {
   display: none !important;
 }
 
+@media (pointer: coarse) {
+  .ghiv-dialog .ghiv-button {
+    width: 44px;
+    height: 44px;
+  }
+
+  .ghiv-dialog .ghiv-zoom-pill {
+    width: auto;
+  }
+
+  .ghiv-strip .ghiv-button {
+    width: 52px;
+    height: 44px;
+  }
+}
+
 @media (max-width: 600px) {
   .ghiv-picture {
     inset: 0 8px;
   }
 
   .ghiv-stage {
-    bottom: 118px;
+    top: calc(68px + env(safe-area-inset-top));
+    bottom: calc(122px + env(safe-area-inset-bottom));
   }
 
   .ghiv-stage > .ghiv-nav {
-    bottom: -44px;
+    bottom: -48px;
   }
 
   .ghiv-stage > .ghiv-nav:first-child {
-    left: calc(50% - 46px);
+    left: calc(50% - 50px);
   }
 
   .ghiv-stage > .ghiv-nav:last-child {
-    right: calc(50% - 46px);
+    right: calc(50% - 50px);
   }
 
   .ghiv-dialog .ghiv-bar {
-    inset: 12px 14px auto;
+    top: max(12px, env(safe-area-inset-top));
+    left: max(14px, env(safe-area-inset-left));
+    right: max(14px, env(safe-area-inset-right));
   }
 }
